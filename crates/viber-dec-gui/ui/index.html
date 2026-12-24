@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>viber-dec</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand">
+        <svg class="brand-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+          <ellipse cx="10.5" cy="6.5" rx="6.5" ry="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/>
+          <path d="M4 6.5v10c0 1.4 2.9 2.5 6.5 2.5 1.2 0 2.3-.1 3.3-.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          <path d="M17 6.5v4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          <path d="M16 14v-1.5a2 2 0 0 1 4 0" fill="none" stroke="#6c86b8" stroke-width="1.6" stroke-linecap="round"/>
+          <rect x="14" y="14" width="6.5" height="5.5" rx="1.2" fill="none" stroke="#6c86b8" stroke-width="1.6"/>
+        </svg>
+        <span class="brand-title">viber-dec</span>
+      </div>
+
+      <div class="header-right">
+        <nav class="mode-tabs" role="tablist" aria-label="Mode">
+          <button id="tab-decrypt" class="tab-btn active" type="button" role="tab" aria-selected="true">Decrypt</button>
+          <button id="tab-export" class="tab-btn" type="button" role="tab" aria-selected="false">Export</button>
+        </nav>
+
+        <button id="btn-rescan" class="btn-ghost" type="button" title="Rescan ~/.ViberPC (read-only)">
+          <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true">
+            <path d="M13.5 8a5.5 5.5 0 1 1-1.4-3.7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            <path d="M13.5 2.5v2.8h-2.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>Rescan</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="app-main">
+      <!-- Read-only detected environment summary -->
+      <section class="panel env-panel" aria-label="Detected Viber environment">
+        <div class="env-grid">
+          <div class="env-cell">
+            <span class="env-label">Account</span>
+            <span id="env-account" class="env-value mono">Scanning...</span>
+            <select id="env-account-select" class="env-select mono hidden" aria-label="Select Viber account"></select>
+          </div>
+          <div class="env-cell">
+            <span class="env-label">Key Fingerprint</span>
+            <span id="env-fingerprint" class="env-value mono">--</span>
+          </div>
+          <div class="env-cell">
+            <span class="env-label">Live WAL</span>
+            <span id="env-wal" class="env-value mono">--</span>
+          </div>
+        </div>
+        <div id="env-warning" class="env-warning hidden"></div>
+      </section>
+
+      <!-- DECRYPT VIEW -->
+      <div id="view-decrypt" class="mode-view">
+        <section class="panel form-panel" aria-label="Database paths">
+          <div class="field-group">
+            <div class="field-header">
+              <label for="input-path" class="field-label">Source database <span class="hint-ro">(read-only)</span></label>
+              <span id="source-meta" class="field-meta mono"></span>
+            </div>
+            <div class="input-row">
+              <input id="input-path" type="text" class="text-input mono" spellcheck="false" autocomplete="off" placeholder="~/.ViberPC/<account>/viber.db" />
+              <button id="btn-browse-input" type="button" class="btn-secondary">Browse</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <div class="field-header">
+              <label for="output-path" class="field-label">Decrypted output</label>
+            </div>
+            <div class="input-row">
+              <input id="output-path" type="text" class="text-input mono" spellcheck="false" autocomplete="off" placeholder="~/Downloads/viber_decrypted.db" />
+              <button id="btn-browse-output" type="button" class="btn-secondary">Save As</button>
+            </div>
+          </div>
+
+          <details id="advanced-drawer" class="advanced-drawer">
+            <summary class="advanced-summary">
+              <svg class="chevron" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
+                <path d="M6 3.5L10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span>Advanced overrides</span>
+            </summary>
+            <div class="advanced-body">
+              <div class="adv-row">
+                <label for="override-key" class="adv-label">--key</label>
+                <input id="override-key" type="text" class="text-input mono" spellcheck="false" autocomplete="off" placeholder="Optional 64-hex (or prefixed) SEE key" />
+              </div>
+              <div class="adv-row">
+                <label for="override-config" class="adv-label">--config</label>
+                <div class="input-row">
+                  <input id="override-config" type="text" class="text-input mono" spellcheck="false" autocomplete="off" placeholder="Default: ~/.ViberPC/config.db" />
+                  <button id="btn-browse-config" type="button" class="btn-secondary btn-compact">...</button>
+                </div>
+              </div>
+              <div class="adv-row">
+                <label for="override-machine-id" class="adv-label">--machine-id</label>
+                <input id="override-machine-id" type="text" class="text-input mono" spellcheck="false" autocomplete="off" placeholder="Default: /etc/machine-id" />
+              </div>
+            </div>
+          </details>
+        </section>
+
+        <section class="panel result-panel" aria-label="Decryption results" aria-live="polite">
+          <div id="result-idle" class="result-idle">
+            Source files are staged to an isolated temporary directory before decryption. ~/.ViberPC/ is never modified.
+          </div>
+
+          <div id="result-running" class="result-running hidden">
+            Decrypting database and replaying WAL frames...
+          </div>
+
+          <div id="result-error" class="result-error hidden">
+            <div class="result-error-title">Decryption failed</div>
+            <pre id="result-error-msg" class="result-error-msg mono"></pre>
+          </div>
+
+          <div id="result-success" class="result-success hidden">
+            <div class="result-kv-grid">
+              <div class="kv-row">
+                <span class="kv-key">Timing</span>
+                <span id="res-timing" class="kv-val mono"></span>
+              </div>
+              <div class="kv-row">
+                <span class="kv-key">Pages / WAL</span>
+                <span id="res-pages" class="kv-val mono"></span>
+              </div>
+              <div class="kv-row">
+                <span class="kv-key">Output size</span>
+                <span id="res-size" class="kv-val mono"></span>
+              </div>
+              <div class="kv-row">
+                <span class="kv-key">Integrity</span>
+                <span id="res-integrity" class="kv-val mono"></span>
+              </div>
+              <div id="res-tables-row" class="kv-row hidden">
+                <span class="kv-key">Tables</span>
+                <span id="res-tables" class="kv-val mono"></span>
+              </div>
+            </div>
+
+            <div class="result-actions">
+              <button id="btn-open-folder" type="button" class="btn-secondary">
+                <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true">
+                  <path d="M2 4.5A1.5 1.5 0 0 1 3.5 3h3l1.3 1.5h4.7A1.5 1.5 0 0 1 14 6v5.5a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 11.5v-7z" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/>
+                </svg>
+                <span>Open Output Folder</span>
+              </button>
+              <button id="btn-copy-path" type="button" class="btn-secondary">
+                <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true">
+                  <rect x="5.5" y="5.5" width="8" height="8" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.35"/>
+                  <path d="M10.5 5.5V3.7A1.2 1.2 0 0 0 9.3 2.5H3.7A1.2 1.2 0 0 0 2.5 3.7v5.6a1.2 1.2 0 0 0 1.2 1.2h1.8" fill="none" stroke="currentColor" stroke-width="1.35"/>
+                </svg>
+                <span id="btn-copy-label">Copy Path</span>
+              </button>
+              <button id="btn-goto-export" type="button" class="btn-secondary">
+                <span>Export Chats</span>
+              </button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- EXPORT VIEW -->
+      <div id="view-export" class="mode-view hidden">
+        <section class="panel form-panel" aria-label="Export settings">
+          <div class="field-group">
+            <div class="field-header">
+              <label for="export-db-path" class="field-label">Database <span class="hint-ro">(decrypted or encrypted, read-only)</span></label>
+            </div>
+            <div class="input-row">
+              <input id="export-db-path" type="text" class="text-input mono" spellcheck="false" autocomplete="off" placeholder="Auto-detect live ~/.ViberPC/ or pick decrypted .db" />
+              <button id="btn-browse-export-db" type="button" class="btn-secondary">Browse</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <div class="field-header">
+              <label for="export-out-dir" class="field-label">Export folder</label>
+            </div>
+            <div class="input-row">
+              <input id="export-out-dir" type="text" class="text-input mono" spellcheck="false" autocomplete="off" placeholder="~/Downloads/viber_export" />
+              <button id="btn-browse-export-dir" type="button" class="btn-secondary">Browse</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <div class="field-header">
+              <span class="field-label">Formats</span>
+            </div>
+            <div class="format-row">
+              <label class="format-chip"><input id="fmt-json" type="checkbox" checked /><span>JSON</span></label>
+              <label class="format-chip"><input id="fmt-csv" type="checkbox" checked /><span>CSV</span></label>
+              <label class="format-chip"><input id="fmt-html" type="checkbox" checked /><span>HTML</span></label>
+              <label class="format-chip"><input id="fmt-xlsx" type="checkbox" checked /><span>XLSX</span></label>
+            </div>
+          </div>
+
+          <div class="export-option-row">
+            <label class="toggle-wrap compact-toggle" for="chk-include-media">
+              <input id="chk-include-media" type="checkbox" />
+              <span>Include local media <span class="mono muted">(copies into media/)</span></span>
+            </label>
+          </div>
+        </section>
+
+        <section class="panel result-panel" aria-label="Export results" aria-live="polite">
+          <div id="export-idle" class="result-idle">
+            Lossless LEFT JOIN export across all chats. Orphaned events are routed to Uncategorized so zero rows are dropped.
+          </div>
+
+          <div id="export-running" class="result-running hidden">
+            Exporting chats and verifying event completeness...
+          </div>
+
+          <div id="export-error" class="result-error hidden">
+            <div class="result-error-title">Export failed</div>
+            <pre id="export-error-msg" class="result-error-msg mono"></pre>
+          </div>
+
+          <div id="export-success" class="result-success hidden">
+            <div class="result-kv-grid">
+              <div class="kv-row">
+                <span class="kv-key">Events</span>
+                <span id="exp-events" class="kv-val mono status-ok"></span>
+              </div>
+              <div class="kv-row">
+                <span class="kv-key">Chats</span>
+                <span id="exp-chats" class="kv-val mono"></span>
+              </div>
+              <div class="kv-row">
+                <span class="kv-key">Formats</span>
+                <span id="exp-formats" class="kv-val mono"></span>
+              </div>
+              <div id="exp-media-row" class="kv-row hidden">
+                <span class="kv-key">Media</span>
+                <span id="exp-media" class="kv-val mono"></span>
+              </div>
+              <div class="kv-row">
+                <span class="kv-key">Timing</span>
+                <span id="exp-timing" class="kv-val mono"></span>
+              </div>
+            </div>
+
+            <div class="result-actions">
+              <button id="btn-open-export-folder" type="button" class="btn-secondary">
+                <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true">
+                  <path d="M2 4.5A1.5 1.5 0 0 1 3.5 3h3l1.3 1.5h4.7A1.5 1.5 0 0 1 14 6v5.5a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 11.5v-7z" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/>
+                </svg>
+                <span>Open Export Folder</span>
+              </button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="app-footer">
+      <label id="footer-verify-wrap" class="toggle-wrap" for="chk-verify">
+        <input id="chk-verify" type="checkbox" checked />
+        <span>Verify integrity <span class="mono muted">(PRAGMA integrity_check)</span></span>
+      </label>
+
+      <label id="footer-split-wrap" class="toggle-wrap hidden" for="chk-split">
+        <input id="chk-split" type="checkbox" />
+        <span>Split JSON per chat <span class="mono muted">(&lt;Chat&gt;_&lt;ID&gt;.json)</span></span>
+      </label>
+
+      <button id="btn-decrypt" type="button" class="btn-primary">
+        Decrypt
+      </button>
+
+      <button id="btn-export" type="button" class="btn-primary hidden">
+        Export
+      </button>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

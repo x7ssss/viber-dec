@@ -1,0 +1,19 @@
+[package]
+name = "viber-dec-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "viber-dec"
+path = "src/main.rs"
+
+[dependencies]
+viber-dec-core = { path = "../viber-dec-core" }
+
+[dev-dependencies]
+csv = "1"
+rusqlite = "0.32"
+serde_json = "1"
+sha2 = "0.10"
+zip = { version = "2", default-features = false, features = ["deflate"] }

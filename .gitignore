@@ -1,0 +1,13 @@
+/target
+**/*.rs.bk
+*.db
+*.db-wal
+*.db-shm
+*.xlsx
+*.csv
+*.json
+!crates/**/*.json
+viber_export/
+viber_export*/
+media/
+.DS_Store

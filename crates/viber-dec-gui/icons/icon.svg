@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <!-- Matte dark rounded tile with transparent corners -->
+  <rect x="16" y="16" width="224" height="224" rx="48" fill="#181b20" stroke="#2d333d" stroke-width="6"/>
+  <!-- Minimal geometric database cylinder -->
+  <ellipse cx="116" cy="92" rx="46" ry="16" fill="none" stroke="#c8d0dc" stroke-width="10"/>
+  <path d="M70 92 v72 c0 9 20.6 16 46 16 c11 0 21-1.4 29-3.8" fill="none" stroke="#c8d0dc" stroke-width="10" stroke-linecap="round"/>
+  <path d="M162 92 v24" fill="none" stroke="#c8d0dc" stroke-width="10" stroke-linecap="round"/>
+  <path d="M70 128 c0 9 20.6 16 46 16 c6 0 11.7-.4 17-1.1" fill="none" stroke="#7d8796" stroke-width="8" stroke-linecap="round"/>
+  <!-- Geometric unlocked padlock badge in muted accent -->
+  <path d="M164 146 v-12 a14 14 0 0 1 28 0" fill="none" stroke="#6c86b8" stroke-width="10" stroke-linecap="round"/>
+  <rect x="148" y="146" width="44" height="36" rx="8" fill="#181b20" stroke="#6c86b8" stroke-width="10"/>
+  <circle cx="170" cy="164" r="4.5" fill="#d8dee9"/>
+</svg>
