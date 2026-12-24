@@ -142,6 +142,10 @@ Windows support requires:
 
 Pull requests for Windows and macOS auto-detection are welcome.
 
+## Contact & Support
+
+Questions or bug reports? Open an issue on GitHub or reach out on Discord: `x7sss`.
+
 ## License
 
-Licensed under the GNU General Public License v3.0. See [LICENSE](LICENSE).
+Copyright (C) 2026 x7sss. Distributed under the GNU General Public License v3.0. See [LICENSE](LICENSE) for details.
